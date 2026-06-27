@@ -12,14 +12,13 @@ def request_response(conn: socket.socket,addr):
     req = conn.recv(10000)
     http_req = req.decode()
 
-
     # if not is_http(http_req):
     #     pass
 
-    lines = http_req.split('\r\n')
-    l = lines[0].split(" ")
+    req = http_req.split('\r\n')
+    l = req[0].split(" ")
     request_path  = l[1]
-    print(request_path)
+    
     if request_path == "/":
         resp = SUCCESS
     else:
@@ -27,6 +26,7 @@ def request_response(conn: socket.socket,addr):
 
     resp = resp.encode("utf-8")
     conn.send(resp,0)
+    conn.close()
 
 def main():
     print("Logs from your program will appear here!")
@@ -37,5 +37,3 @@ def main():
         
 if __name__ == "__main__":
     main()
-
-# In this stage, your server will extract the URL path from an HTTP request, and respond with either a 200 or 404, depending on the path.
