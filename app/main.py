@@ -4,10 +4,8 @@ NOT_FOUND = "HTTP/1.1 404 Not Found\r\n\r\n"
 SUCCESS = "HTTP/1.1 200 OK\r\n\r\n"
 
 def http_parser(req:str):
-    method , request_path , headers , body = "","","",""
+    method , request_path , header , body = "","","",""
     req_comp = req.split("\r\n")
-    if len(req_comp)==0:
-        raise Exception("invalid http request")
     
     status_line  = req_comp[0]
     status_comp = status_line.split(" ")
@@ -20,7 +18,7 @@ def http_parser(req:str):
     
     # we parse other things later
     
-    return method , request_path , headers , body
+    return method , request_path , header , body
 
 
 def get_request(request_path: str) -> str:
@@ -36,15 +34,15 @@ def get_request(request_path: str) -> str:
 def request_response(conn: socket.socket,addr) :
     req_stream = conn.recv(10000)
     req = req_stream.decode()
-    method , request_path, header, body = http_parser(req)
+    
 
     try:
+        method , request_path, header, body = http_parser(req)
         match method:
             case "GET":
                 resp = get_request(request_path)
             case _:
                 raise Exception("Unknown Method")
-    
     except Exception as e:
         print(e)
         conn.close()
