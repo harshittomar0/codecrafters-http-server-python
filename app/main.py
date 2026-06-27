@@ -19,7 +19,7 @@ def request_response(conn: socket.socket,addr):
     lines = http_req.split('\r\n')
     l = lines[0].split(" ")
     request_path  = l[0]
-
+    print(request_path)
     if request_path == "/":
         resp = SUCCESS
     else:
