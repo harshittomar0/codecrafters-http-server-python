@@ -1,8 +1,30 @@
-import socket 
+from base64 import encode
+import socket
+from xml.dom import NOT_FOUND_ERR 
+
+NOT_FOUND = "HTTP/1.1 404 Not Found\r\n\r\n"
+SUCCESS = "HTTP/1.1 200 OK\r\n\r\n"
+
+def is_http(req:str)->bool:
+    return True
 
 def request_response(conn: socket.socket,addr):
     req = conn.recv(10000)
-    resp = "HTTP/1.1 200 OK\r\n\r\n"
+    http_req = req.decode()
+
+
+    if not is_http(http_req):
+        pass
+
+    lines = http_req.split('\r\n')
+    l = lines[0].split(" ")
+    request_path  = l[0]
+
+    if request_path =="/":
+        resp = SUCCESS
+    else:
+        resp = NOT_FOUND
+
     resp = resp.encode("utf-8")
     conn.send(resp,0)
 
@@ -15,3 +37,5 @@ def main():
         
 if __name__ == "__main__":
     main()
+
+# In this stage, your server will extract the URL path from an HTTP request, and respond with either a 200 or 404, depending on the path.
