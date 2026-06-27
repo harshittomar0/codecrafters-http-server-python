@@ -13,14 +13,14 @@ def request_response(conn: socket.socket,addr):
     http_req = req.decode()
 
 
-    if not is_http(http_req):
-        pass
+    # if not is_http(http_req):
+    #     pass
 
     lines = http_req.split('\r\n')
     l = lines[0].split(" ")
     request_path  = l[0]
 
-    if request_path =="/":
+    if request_path == "/":
         resp = SUCCESS
     else:
         resp = NOT_FOUND
