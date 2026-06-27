@@ -26,6 +26,27 @@ codecrafters submit
 
 Time to move on to the next stage!
 
+---
+
+## Learning Rules — Libraries You Must NOT Use
+
+This is a from-scratch build. Using any of the following libraries defeats the purpose of the exercise:
+
+| Library | Why it's banned |
+|---|---|
+| `http.server` | Python's built-in HTTP server — it does exactly what you're meant to build |
+| `socketserver` | Wraps raw sockets into a ready-made server — hides all the interesting parts |
+| `flask` / `django` / `fastapi` | Full web frameworks — no learning here, just configuration |
+| `requests` / `httpx` / `aiohttp` | HTTP client libraries — unrelated but also off-limits |
+| `urllib.request` / `http.client` | Higher-level HTTP abstractions — use raw `socket` instead |
+| `asyncio` streams / `trio` | Async I/O frameworks — implement concurrency yourself with `threading` first |
+
+**Only allowed:** `socket`, `threading`, `os`, `sys`, and other bare-metal Python built-ins.
+
+The whole point: **you are the framework**.
+
+---
+
 # Stage 2 & beyond
 
 Note: This section is for stages 2 and beyond.
