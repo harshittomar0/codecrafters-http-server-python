@@ -25,7 +25,7 @@ def http_parser(req:str):
         if it == "":
             break
         l = ":".split(it)
-        if len(l)!=2:
+        if len(l)!=1:
             raise Exception("invalid http foramt")
         header_dict[l[0].lower()] = ("").join(l[1:])
 
