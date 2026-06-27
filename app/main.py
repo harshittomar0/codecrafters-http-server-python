@@ -1,30 +1,45 @@
+from re import split
 import socket
 
 NOT_FOUND = "HTTP/1.1 404 Not Found\r\n\r\n"
 SUCCESS = "HTTP/1.1 200 OK\r\n\r\n"
 
 def http_parser(req:str):
-    method , request_path , header , body = "","","",""
+    method , request_path = "",""
     req_comp = req.split("\r\n")
     
     status_line  = req_comp[0]
     status_comp = status_line.split(" ")
     if len(status_comp)!=3:
-        raise Exception("invalid Status Line")
+        raise Exception("invalid http foramt")
     
     method , request_path = status_comp[0],status_comp[1]
     if status_comp[2]!= "HTTP/1.1":
-        raise Exception("we use HTTP/1.1 only")
+        raise Exception("invalid http foramt")
     
-    # we parse other things later
+    if len(req_comp)<2:
+        raise Exception("invalid http foramt")
     
-    return method , request_path , header , body
+    header_dict = {}
+    for it in req_comp[1:]:
+        if it == "":
+            break
+        l = ":".split(it)
+        if len(l)!=2:
+            raise Exception("invalid http foramt")
+        header_dict[l[0].lower()] = ("").join(l[1:])
+
+    
+    
+    return method , request_path , header_dict 
 
 
-def get_request(request_path: str) -> str:
+def get_request(request_path: str,header_dict: dict[str, str]) -> str:
     if request_path.startswith("/echo/"):
         str_body = request_path[6:]
         resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
+    elif request_path.startswith("/user-agent"):
+        resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"])}\r\n\r\n{header_dict["user-agent"]}"
     elif request_path=="/" :
         resp = SUCCESS
     else:
@@ -37,10 +52,10 @@ def request_response(conn: socket.socket,addr) :
     
 
     try:
-        method , request_path, header, body = http_parser(req)
+        method , request_path, header_dict = http_parser(req)
         match method:
             case "GET":
-                resp = get_request(request_path)
+                resp = get_request(request_path,header_dict)
             case _:
                 raise Exception("Unknown Method")
     except Exception as e:

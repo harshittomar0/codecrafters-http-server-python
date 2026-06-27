@@ -19,6 +19,6 @@ Entry point: `app/main.py`. Submit with `codecrafters submit`.
 - [x] Bind to a port
 - [x] Respond with 200
 - [x] Extract URL path
-- [ ] Respond with body
+- [x] Respond with body
 - [ ] Read headers
 - [ ] Concurrent connections
