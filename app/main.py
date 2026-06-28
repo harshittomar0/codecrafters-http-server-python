@@ -40,7 +40,8 @@ def http_parser(req:str):
             break
         l = it.split(":")
         print("#3",l)
-        header_dict[l[0].lower()] = (":").join(l[1:])
+        header_dict[l[0].lower()] = ((":").join(l[1:])).lstrip()
+
     print(method,request_path)
     print(header_dict)
     return method , request_path , header_dict 
