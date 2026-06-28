@@ -38,7 +38,7 @@ def http_parser(req:str):
         print("#2", it)
         if it == "":
             break
-        l = ":".split(it)
+        l = it.split(":")
         print("#3",l)
         if len(l)!=1:
             raise Exception("invalid http foramt")
