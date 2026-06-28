@@ -1,4 +1,3 @@
-from re import split
 import socket
 
 NOT_FOUND = "HTTP/1.1 404 Not Found\r\n\r\n"
@@ -28,22 +27,14 @@ def http_parser(req:str):
     method , request_path = status_comp[0],status_comp[1]
     if status_comp[2]!= "HTTP/1.1":
         raise Exception("invalid http foramt")
-    
-    # if len(req_comp)<2:
-    #     raise Exception("invalid http foramt")
-    
+
+    #  Header parsing edge case if header value itself contain :
     header_dict = {}
-    print("#1",req_comp[1:])
     for it in req_comp[1:]:
-        print("#2", it)
         if it == "":
             break
         l = it.split(":")
-        print("#3",l)
         header_dict[l[0].lower()] = ((":").join(l[1:])).lstrip()
-
-    print(method,request_path)
-    print(header_dict)
     return method , request_path , header_dict 
 
 
