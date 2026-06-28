@@ -40,8 +40,6 @@ def http_parser(req:str):
             break
         l = it.split(":")
         print("#3",l)
-        if len(l)!=1:
-            raise Exception("invalid http foramt")
         header_dict[l[0].lower()] = (":").join(l[1:])
     print(method,request_path)
     print(header_dict)
