@@ -33,12 +33,13 @@ def http_parser(req:str):
     #     raise Exception("invalid http foramt")
     
     header_dict = {}
-    print(req_comp[1:])
     for it in req_comp[1:]:
         if it == "":
             break
         l = ":".split(it)
+        print("l ans it")
         print(l)
+        print(it)
         if len(l)!=1:
             raise Exception("invalid http foramt")
         header_dict[l[0].lower()] = (":").join(l[1:])
