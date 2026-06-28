@@ -80,7 +80,8 @@ def main():
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
     while True:
         conn, addr = server_socket.accept() 
-        threading.Thread(target=request_response,args=(conn,addr))
+        t= threading.Thread(target=request_response,args=(conn,addr))
+        t.start()
         
 
 if __name__ == "__main__":
