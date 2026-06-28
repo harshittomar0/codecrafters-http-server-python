@@ -47,6 +47,7 @@ def get_request(request_path: str,header_dict: dict[str, str]) -> str:
     elif request_path.startswith("/user-agent"):
         resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"])}\r\n\r\n{header_dict["user-agent"]}"
     elif request_path=="/" :
+        print("code reached here")
         resp = SUCCESS
     else:
         resp = NOT_FOUND
