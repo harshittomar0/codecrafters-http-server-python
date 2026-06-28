@@ -33,6 +33,7 @@ def http_parser(req:str):
     #     raise Exception("invalid http foramt")
     
     header_dict = {}
+    print(req_comp[1:])
     for it in req_comp[1:]:
         if it == "":
             break
