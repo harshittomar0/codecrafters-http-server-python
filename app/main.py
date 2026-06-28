@@ -4,6 +4,18 @@ import socket
 NOT_FOUND = "HTTP/1.1 404 Not Found\r\n\r\n"
 SUCCESS = "HTTP/1.1 200 OK\r\n\r\n"
 
+# GET
+# /user-agent
+# HTTP/1.1
+# \r\n
+
+# Host: localhost:4221\r\n
+# User-Agent: foobar/1.2.3\r\n  // Read this value
+# Accept: */*\r\n
+# \r\n
+
+# Request body
+
 def http_parser(req:str):
     method , request_path = "",""
     req_comp = req.split("\r\n")
@@ -17,8 +29,8 @@ def http_parser(req:str):
     if status_comp[2]!= "HTTP/1.1":
         raise Exception("invalid http foramt")
     
-    if len(req_comp)<2:
-        raise Exception("invalid http foramt")
+    # if len(req_comp)<2:
+    #     raise Exception("invalid http foramt")
     
     header_dict = {}
     for it in req_comp[1:]:
@@ -27,7 +39,7 @@ def http_parser(req:str):
         l = ":".split(it)
         if len(l)!=1:
             raise Exception("invalid http foramt")
-        header_dict[l[0].lower()] = ("").join(l[1:])
+        header_dict[l[0].lower()] = (":").join(l[1:])
 
     
     
