@@ -12,13 +12,12 @@ Entry point: `app/main.py`. Submit with `codecrafters submit`.
 ## Coaching rules for this project
 - Python = coach mode. Don't give full solutions. Hints, nudges, leading questions only.
 - If a concept rabbit hole goes more than ~3 levels deep *away* from the HTTP server challenge, pull back and redirect.
-- Always call out dead code (unused imports, commented-out blocks, dead functions).
-- End every session by asking me to explain what I built.
+- Always call out dead code where code never reach.
 
 ## Stage tracker
 - [x] Bind to a port
 - [x] Respond with 200
 - [x] Extract URL path
 - [x] Respond with body
-- [ ] Read headers
+- [x] Read headers
 - [ ] Concurrent connections

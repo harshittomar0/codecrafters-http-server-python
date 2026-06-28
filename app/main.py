@@ -1,4 +1,6 @@
+from ast import arg
 import socket
+import threading
 
 NOT_FOUND = "HTTP/1.1 404 Not Found\r\n\r\n"
 SUCCESS = "HTTP/1.1 200 OK\r\n\r\n"
@@ -77,7 +79,7 @@ def main():
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
     while True:
         conn, addr = server_socket.accept() 
-        request_response(conn,addr)
+        threading.Thread(target=request_response,args=(conn,addr))
         
 
 if __name__ == "__main__":
