@@ -21,7 +21,6 @@ CREATED = "HTTP/1.1 201 Created\r\n\r\n"
 def http_parser(req:str):
     method , request_path = "",""
     req_comp = req.split(CLRF)
-    print(req_comp)
     status_line  = req_comp[0]
     status_comp = status_line.split(" ")
     if len(status_comp)!=3:
@@ -32,20 +31,17 @@ def http_parser(req:str):
         raise Exception("invalid http foramt")
 
     header_dict : dict[str,list[str]]= {}
-    body = ""
+    body:str = ""
 
     for ind,val in enumerate(req_comp[1:]):
         if val == "":
            if ind+2 != len(req_comp):
-            body = req_comp[ind+2:]
-            body = (CLRF).join(body)
+            body = (CLRF).join(req_comp[ind+2:])
            break 
         l = val.split(":")
         header_dict[l[0].lower()] = ((":").join(l[1:])).split(",")
         header_dict[l[0].lower()] = list(map(lambda x: x.strip(), header_dict[l[0].lower()]))
     
-    print(header_dict)
-
     return method , request_path , header_dict , body
 
 
@@ -58,7 +54,6 @@ def get_file(file_name:str):
                 return f"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {len(content)}\r\n\r\n{content}"
     return NOT_FOUND
 
-    
 
 def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> str:
     if request_path.startswith("/echo/"):
