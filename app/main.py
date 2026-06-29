@@ -62,7 +62,7 @@ def get_request(request_path: str,header_dict: dict[str, str],body:str) -> str:
     if request_path.startswith("/echo/"):
         str_body = request_path[6:]
         if "Accept-Encoding".lower() in header_dict and header_dict["accept-encoding"]=="gzip":
-            resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccept-Encoding: gzip\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
+            resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
         else:
             resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
     elif request_path.startswith("/user-agent"):
