@@ -1,26 +1,25 @@
-from ast import arg
+from ast import Not
+from pathlib import Path
 import socket
 import threading
+import sys
+import os
 
 NOT_FOUND = "HTTP/1.1 404 Not Found\r\n\r\n"
 SUCCESS = "HTTP/1.1 200 OK\r\n\r\n"
+ROOT = "NOT_SET"
+CLRF = "\r\n"
 
-# GET
-# /user-agent
-# HTTP/1.1
-# \r\n
-
-# Host: localhost:4221\r\n
-# User-Agent: foobar/1.2.3\r\n  // Read this value
-# Accept: */*\r\n
-# \r\n
-
-# Request body
+# [Method] [Request-URI] [HTTP-Version] CRLF
+# [Header-Name]: [Header-Value] CRLF
+# [Header-Name]: [Header-Value] CRLF
+# CRLF
+# [Optional Message Body]
 
 def http_parser(req:str):
     method , request_path = "",""
-    req_comp = req.split("\r\n")
-    
+    req_comp = req.split(CLRF)
+    print(req_comp)
     status_line  = req_comp[0]
     status_comp = status_line.split(" ")
     if len(status_comp)!=3:
@@ -30,22 +29,41 @@ def http_parser(req:str):
     if status_comp[2]!= "HTTP/1.1":
         raise Exception("invalid http foramt")
 
-    #  Header parsing edge case if header value itself contain :
     header_dict = {}
-    for it in req_comp[1:]:
-        if it == "":
-            break
-        l = it.split(":")
+    body = ""
+
+    for ind,val in enumerate(req_comp[1:]):
+        if val == "":
+           if ind+2 != len(req_comp):
+            body = req_comp[ind+2:]
+            body = (CLRF).join(body)
+           break 
+        l = val.split(":")
         header_dict[l[0].lower()] = ((":").join(l[1:])).lstrip()
-    return method , request_path , header_dict 
+
+    return method , request_path , header_dict , body
 
 
-def get_request(request_path: str,header_dict: dict[str, str]) -> str:
+def file_exist(file_name:str):
+    if ROOT!="NOT_SET":
+        path = os.path.join(ROOT,file_name)
+        if os.path.exists(path=path):
+            with open(path, "r", encoding="utf-8") as file:
+                content = file.read()
+                return f"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {len(content)}\r\n\r\n{content}"
+    return NOT_FOUND
+
+    
+
+def get_request(request_path: str,header_dict: dict[str, str],body:str) -> str:
     if request_path.startswith("/echo/"):
         str_body = request_path[6:]
         resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
     elif request_path.startswith("/user-agent"):
         resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"])}\r\n\r\n{header_dict["user-agent"]}"
+    elif request_path.startswith("/files/"):
+        filepath = request_path[7:]
+        resp = file_exist(filepath)
     elif request_path=="/" :
         resp = SUCCESS
     else:
@@ -59,10 +77,10 @@ def request_response(conn: socket.socket,addr) :
     print("#1",req)
 
     try:
-        method , request_path, header_dict = http_parser(req)
+        method , request_path, header_dict,body = http_parser(req)
         match method:
             case "GET":
-                resp = get_request(request_path,header_dict)
+                resp = get_request(request_path,header_dict,body)
             case _:
                 raise Exception("Unknown Method")
     except Exception as e:
@@ -75,9 +93,19 @@ def request_response(conn: socket.socket,addr) :
     conn.close()
 
 
+# for each clinet we are using one seperate thread per client 
 def main():
     print("Logs from your program will appear here!")
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
+
+    # flags
+    for ind,val in enumerate(sys.argv):
+        if val == "--directory":
+            if ind+1 != len(sys.argv):
+               global ROOT 
+               ROOT = sys.argv[ind+1]
+            break
+
     while True:
         conn, addr = server_socket.accept() 
         t= threading.Thread(target=request_response,args=(conn,addr))

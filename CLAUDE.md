@@ -20,4 +20,6 @@ Entry point: `app/main.py`. Submit with `codecrafters submit`.
 - [x] Extract URL path
 - [x] Respond with body
 - [x] Read headers
-- [ ] Concurrent connections
+- [x] Concurrent connections
+- [ ] Return a file
+- [ ] Read Request Body
