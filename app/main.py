@@ -72,12 +72,13 @@ def get_file(file_name:str):
 # 00 03 4B 4C 4A 06 00 C2  // It should actually be sent as binary data.
 # 41 24 35 03 00 00 00
 
-def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> str:
+def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> bytes:
     if request_path.startswith("/echo/"):
         str_body = request_path[6:]
         if "Accept-Encoding".lower() in header_dict and "gzip" in header_dict["accept-encoding"]:
             comp_body = gzip.compress(str_body.encode())
-            resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {len(comp_body)}\r\n\r\n" + f"{comp_body.decode()}"
+            resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {len(comp_body)}\r\n\r\n".encode("utf-8")+comp_body
+            return resp
         else:
             resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
     elif request_path.startswith("/user-agent"):
@@ -89,7 +90,7 @@ def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) ->
         resp = SUCCESS
     else:
         resp = NOT_FOUND
-    return resp
+    return resp.encode("utf-8")
 
 
 def post_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> str:
@@ -122,7 +123,6 @@ def request_response(conn: socket.socket,addr) :
         conn.close()
         return
 
-    resp = resp.encode("utf-8")
     conn.sendall(resp)
     conn.close()
 
