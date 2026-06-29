@@ -1,0 +1,16 @@
+$ curl -v http://localhost:4221/user-agent -H "User-Agent: pear/blueberry-orange"
+[tester::#FS3] > GET /user-agent HTTP/1.1
+[tester::#FS3] > Host: localhost:4221
+[tester::#FS3] > User-Agent: pear/blueberry-orange
+[tester::#FS3] > 
+[tester::#FS3] Sent bytes: "GET /user-agent HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: pear/blueberry-orange\r\n\r\n"
+[tester::#FS3] Received bytes: "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 1\r\n\r\n["
+[tester::#FS3] < HTTP/1.1 200 OK
+[tester::#FS3] < Content-Type: text/plain
+[tester::#FS3] < Content-Length: 1
+[tester::#FS3] < 
+[tester::#FS3] < [
+[tester::#FS3] < 
+[tester::#FS3] Received response with 200 status code
+[tester::#FS3] Expected "Content-Length" header value to be "21", got "1"
+[tester::#FS3] Test failed

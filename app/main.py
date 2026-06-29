@@ -63,7 +63,7 @@ def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) ->
         else:
             resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
     elif request_path.startswith("/user-agent"):
-        resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"])}\r\n\r\n{header_dict["user-agent"]}"
+        resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"][0])}\r\n\r\n{header_dict["user-agent"]}"
     elif request_path.startswith("/files/"):
         filepath = request_path[7:]
         resp = get_file(filepath)
@@ -83,7 +83,7 @@ def post_request(request_path: str,header_dict: dict[str, list[str]],body:str) -
         return CREATED
     
     return NOT_FOUND
-
+# curl -v http://localhost:4221/user-agent -H "User-Agent: pear/blueberry-orange"
 
 def request_response(conn: socket.socket,addr) :
     req_stream = conn.recv(10000)
@@ -91,6 +91,7 @@ def request_response(conn: socket.socket,addr) :
     
     try:
         method , request_path, header_dict,body = http_parser(req)
+        print(method , request_path, header_dict,body)
         match method:
             case "GET":
                 resp = get_request(request_path,header_dict,body)
