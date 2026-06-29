@@ -9,6 +9,7 @@ NOT_FOUND = "HTTP/1.1 404 Not Found\r\n\r\n"
 SUCCESS = "HTTP/1.1 200 OK\r\n\r\n"
 ROOT = "NOT_SET"
 CLRF = "\r\n"
+CREATED = "HTTP/1.1 201 Created\r\n\r\n"
 
 # [Method] [Request-URI] [HTTP-Version] CRLF
 # [Header-Name]: [Header-Value] CRLF
@@ -44,7 +45,7 @@ def http_parser(req:str):
     return method , request_path , header_dict , body
 
 
-def file_exist(file_name:str):
+def get_file(file_name:str):
     if ROOT!="NOT_SET":
         path = os.path.join(ROOT,file_name)
         if os.path.exists(path=path):
@@ -63,24 +64,36 @@ def get_request(request_path: str,header_dict: dict[str, str],body:str) -> str:
         resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"])}\r\n\r\n{header_dict["user-agent"]}"
     elif request_path.startswith("/files/"):
         filepath = request_path[7:]
-        resp = file_exist(filepath)
+        resp = get_file(filepath)
     elif request_path=="/" :
         resp = SUCCESS
     else:
         resp = NOT_FOUND
     return resp
 
+
+def post_request(request_path: str,header_dict: dict[str, str],body:str) -> str:
+    if request_path.startswith("/files/"):
+        filepath = request_path[7:]
+        path = os.path.join(ROOT,filepath)
+        with open(path, "w",encoding="utf-8") as file:
+            file.write(body)
+        return CREATED
+    
+    return NOT_FOUND
+
+
 def request_response(conn: socket.socket,addr) :
     req_stream = conn.recv(10000)
     req = req_stream.decode()
     
-    print("#1",req)
-
     try:
         method , request_path, header_dict,body = http_parser(req)
         match method:
             case "GET":
                 resp = get_request(request_path,header_dict,body)
+            case "POST":
+                resp = post_request(request_path,header_dict,body)
             case _:
                 raise Exception("Unknown Method")
     except Exception as e:

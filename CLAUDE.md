@@ -21,5 +21,5 @@ Entry point: `app/main.py`. Submit with `codecrafters submit`.
 - [x] Respond with body
 - [x] Read headers
 - [x] Concurrent connections
-- [ ] Return a file
-- [ ] Read Request Body
+- [x] Return a file
+- [] Read Request Body
