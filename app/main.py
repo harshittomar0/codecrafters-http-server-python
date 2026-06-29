@@ -60,63 +60,84 @@ def get_file(file_name:str):
     return NOT_FOUND
 
 
-def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> bytes:
+def get_request(request_path: str, header_dict: dict[str, list[str]], body: str, persist: bool) -> bytes:
+    extra = {} if persist else {"Connection": "close"}
+
     if request_path.startswith("/echo/"):
         str_body = request_path[6:]
-        if "Accept-Encoding".lower() in header_dict and "gzip" in header_dict["accept-encoding"]:
+        if "accept-encoding" in header_dict and "gzip" in header_dict["accept-encoding"]:
             comp_body = gzip.compress(str_body.encode())
-            resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {len(comp_body)}\r\n\r\n".encode("utf-8")+comp_body
-            return resp
-        else:
-            resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
+            return build(200, "Content-Type: text/plain\r\nContent-Encoding: gzip\r\n",
+                         {"Content-Length": str(len(comp_body)), **extra}, comp_body)
+        return build(200, "Content-Type: text/plain\r\n",
+                     {"Content-Length": str(len(str_body)), **extra}, str_body.encode())
     elif request_path.startswith("/user-agent"):
-        resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"][0])}\r\n\r\n{header_dict["user-agent"][0]}"
+        ua = header_dict["user-agent"][0]
+        return build(200, "Content-Type: text/plain\r\n",
+                     {"Content-Length": str(len(ua)), **extra}, ua.encode())
     elif request_path.startswith("/files/"):
-        filepath = request_path[7:]
-        resp = get_file(filepath)
-    elif request_path=="/" :
-        resp = SUCCESS
-    else:
-        resp = NOT_FOUND
-    return resp.encode("utf-8")
+        return get_file(request_path[7:]).encode("utf-8")
+    elif request_path == "/":
+        return build(200, "", extra, b"")
+    return build(404, "", extra, b"")
 
 
-def post_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> bytes:
+def post_request(request_path: str, header_dict: dict[str, list[str]], body: str, persist: bool) -> bytes:
+    extra = {} if persist else {"Connection": "close"}
     if request_path.startswith("/files/"):
-        filepath = request_path[7:]
-        path = os.path.join(ROOT,filepath)
-        with open(path, "w",encoding="utf-8") as file:
+        path = os.path.join(ROOT, request_path[7:])
+        with open(path, "w", encoding="utf-8") as file:
             file.write(body)
-        return CREATED.encode("utf-8")
-    
-    return NOT_FOUND.encode("utf-8")
+        return build(201, "", extra, b"")
+    return build(404, "", extra, b"")
 
 
-def request_response(conn: socket.socket,addr,cnt:int) :
+def build(status, headerstring , header_toadd, body:bytes)->bytes:
+    if status==200:
+        status_line = "HTTP/1.1 200 OK"
+    elif status==201:
+        status_line = "HTTP/1.1 200 Created"
+    elif status==404:
+        status_line = "HTTP/1.1 404 Not Found"
+    else:
+        raise Exception("status not supported")
+
+    for it in header_toadd:
+        headerstring+=it+": "+header_toadd[it]+CLRF
+
+    header_string = status_line + CLRF + headerstring + CLRF
+
+    if status==200:
+        return header_string.encode('utf-8') + body
+    else:
+        return header_string.encode()
+        
+def request_response(conn: socket.socket, addr, persist: bool = True):
     req_stream = conn.recv(10000)
     req = req_stream.decode()
-    
+
     try:
-        method , request_path, header_dict,body = http_parser(req)
-        print(method , request_path, header_dict,body)
+        method, request_path, header_dict, body = http_parser(req)
+        if "connection" in header_dict and "close" in header_dict["connection"]:
+            persist = False
+
         match method:
             case "GET":
-                resp = get_request(request_path,header_dict,body)
+                resp = get_request(request_path, header_dict, body, persist)
             case "POST":
-                resp = post_request(request_path,header_dict,body)
+                resp = post_request(request_path, header_dict, body, persist)
             case _:
-                raise Exception("Unknown Method")
+                raise Exception("Unknown Method") 
+            
+        conn.sendall(resp)
+
     except Exception as e:
         print(e)
-        conn.close()
-        return
-
-    conn.sendall(resp)
-    if "connection" in header_dict and header_dict["connection"] == "close":
-        conn.close()
+   
+    if persist:
+        request_response(conn,addr,False)
     else:
-        if cnt:
-            request_response(conn,addr,cnt-1)
+        conn.close()
 
 
 # for each clinet we are using one seperate thread per client 
@@ -134,7 +155,7 @@ def main():
 
     while True:
         conn, addr = server_socket.accept() 
-        t= threading.Thread(target=request_response,args=(conn,addr,1))
+        t= threading.Thread(target=request_response,args=(conn,addr))
         t.start()
         
 
