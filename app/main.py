@@ -42,6 +42,9 @@ def http_parser(req:str):
            break 
         l = val.split(":")
         header_dict[l[0].lower()] = ",".split(((":").join(l[1:])).lstrip())
+        for it in header_dict[l[0].lower()]:
+            it = it.lstrip("")
+            it = it.rstip("")
 
 
     return method , request_path , header_dict , body
@@ -58,7 +61,7 @@ def get_file(file_name:str):
 
     
 
-def get_request(request_path: str,header_dict: dict[str, str],body:str) -> str:
+def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> str:
     if request_path.startswith("/echo/"):
         str_body = request_path[6:]
         if "Accept-Encoding".lower() in header_dict and "gzip" in header_dict["accept-encoding"]:
@@ -77,7 +80,7 @@ def get_request(request_path: str,header_dict: dict[str, str],body:str) -> str:
     return resp
 
 
-def post_request(request_path: str,header_dict: dict[str, str],body:str) -> str:
+def post_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> str:
     if request_path.startswith("/files/"):
         filepath = request_path[7:]
         path = os.path.join(ROOT,filepath)
