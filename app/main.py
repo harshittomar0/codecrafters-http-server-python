@@ -1,9 +1,14 @@
+# To do -> leave these for now
+# - refator response
+# - fix  resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"][0])}\r\n\r\n{header_dict["user-agent"][0]}"
+
 from ast import Not
 from pathlib import Path
 import socket
 import threading
 import sys
 import os
+import gzip
 
 NOT_FOUND = "HTTP/1.1 404 Not Found\r\n\r\n"
 SUCCESS = "HTTP/1.1 200 OK\r\n\r\n"
@@ -17,6 +22,8 @@ CREATED = "HTTP/1.1 201 Created\r\n\r\n"
 # [Header-Name]: [Header-Value] CRLF
 # CRLF
 # [Optional Message Body]
+
+# $ curl -v -H "Accept-Encoding: gzip" http://localhost:4221/echo/abc | hexdump -C
 
 def http_parser(req:str):
     method , request_path = "",""
@@ -55,10 +62,21 @@ def get_file(file_name:str):
     return NOT_FOUND
 
 
+
+# HTTP/1.1 200 OK
+# Content-Encoding: gzip
+# Content-Type: text/plain
+# Content-Length: 23
+
+# 1F 8B 08 00 00 00 00 00  // This is the hexadecimal representation of the body.
+# 00 03 4B 4C 4A 06 00 C2  // It should actually be sent as binary data.
+# 41 24 35 03 00 00 00
+
 def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> str:
     if request_path.startswith("/echo/"):
         str_body = request_path[6:]
         if "Accept-Encoding".lower() in header_dict and "gzip" in header_dict["accept-encoding"]:
+            comp_body = gzip.compress(str_body.encode("utf-8"))
             resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
         else:
             resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
