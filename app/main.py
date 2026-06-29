@@ -92,7 +92,7 @@ def post_request(request_path: str,header_dict: dict[str, list[str]],body:str) -
     return NOT_FOUND.encode("utf-8")
 
 
-def request_response(conn: socket.socket,addr) :
+def request_response(conn: socket.socket,addr,cnt:int) :
     req_stream = conn.recv(10000)
     req = req_stream.decode()
     
@@ -115,7 +115,8 @@ def request_response(conn: socket.socket,addr) :
     if "connection" in header_dict and header_dict["connection"] == "close":
         conn.close()
     else:
-        request_response(conn,addr)
+        if cnt:
+            request_response(conn,addr,cnt-1)
 
 
 # for each clinet we are using one seperate thread per client 
@@ -133,7 +134,7 @@ def main():
 
     while True:
         conn, addr = server_socket.accept() 
-        t= threading.Thread(target=request_response,args=(conn,addr))
+        t= threading.Thread(target=request_response,args=(conn,addr,1))
         t.start()
         
 
