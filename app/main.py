@@ -44,7 +44,8 @@ def http_parser(req:str):
         header_dict[l[0].lower()] = ",".split(((":").join(l[1:])).lstrip())
         for it in header_dict[l[0].lower()]:
             it = it.strip()
-
+    
+    print(header_dict)
 
     return method , request_path , header_dict , body
 
