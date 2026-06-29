@@ -23,8 +23,6 @@ CREATED = "HTTP/1.1 201 Created\r\n\r\n"
 # CRLF
 # [Optional Message Body]
 
-# $ curl -v -H "Accept-Encoding: gzip" http://localhost:4221/echo/abc | hexdump -C
-
 def http_parser(req:str):
     method , request_path = "",""
     req_comp = req.split(CLRF)
@@ -62,16 +60,6 @@ def get_file(file_name:str):
     return NOT_FOUND
 
 
-
-# HTTP/1.1 200 OK
-# Content-Encoding: gzip
-# Content-Type: text/plain
-# Content-Length: 23
-
-# 1F 8B 08 00 00 00 00 00  // This is the hexadecimal representation of the body.
-# 00 03 4B 4C 4A 06 00 C2  // It should actually be sent as binary data.
-# 41 24 35 03 00 00 00
-
 def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> bytes:
     if request_path.startswith("/echo/"):
         str_body = request_path[6:]
@@ -103,7 +91,6 @@ def post_request(request_path: str,header_dict: dict[str, list[str]],body:str) -
     
     return NOT_FOUND.encode("utf-8")
 
-# curl -v http://localhost:4221/user-agent -H "User-Agent: pear/blueberry-orange"
 
 def request_response(conn: socket.socket,addr) :
     req_stream = conn.recv(10000)
@@ -125,7 +112,10 @@ def request_response(conn: socket.socket,addr) :
         return
 
     conn.sendall(resp)
-    conn.close()
+    if "connection" in header_dict and header_dict["connection"] == "close":
+        conn.close()
+    else:
+        request_response(conn,addr)
 
 
 # for each clinet we are using one seperate thread per client 
