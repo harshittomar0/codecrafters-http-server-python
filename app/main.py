@@ -96,7 +96,7 @@ def build(status, headerstring , header_toadd, body:bytes)->bytes:
     if status==200:
         status_line = "HTTP/1.1 200 OK"
     elif status==201:
-        status_line = "HTTP/1.1 200 Created"
+        status_line = "HTTP/1.1 201 Created"
     elif status==404:
         status_line = "HTTP/1.1 404 Not Found"
     else:
@@ -108,7 +108,7 @@ def build(status, headerstring , header_toadd, body:bytes)->bytes:
     header_string = status_line + CLRF + headerstring + CLRF
 
     if status==200:
-        return header_string.encode('utf-8') + body
+        return header_string.encode('utf-8') + body 
     else:
         return header_string.encode()
         
