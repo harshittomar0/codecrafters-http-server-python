@@ -11,13 +11,12 @@ ROOT = "NOT_SET"
 CLRF = "\r\n"
 CREATED = "HTTP/1.1 201 Created\r\n\r\n"
 
+#           HTTP Structure 
 # [Method] [Request-URI] [HTTP-Version] CRLF
 # [Header-Name]: [Header-Value] CRLF
 # [Header-Name]: [Header-Value] CRLF
 # CRLF
 # [Optional Message Body]
-
-
 
 def http_parser(req:str):
     method , request_path = "",""
@@ -42,7 +41,8 @@ def http_parser(req:str):
             body = (CLRF).join(body)
            break 
         l = val.split(":")
-        header_dict[l[0].lower()] = ((":").join(l[1:])).lstrip()
+        header_dict[l[0].lower()] = ",".split(((":").join(l[1:])).lstrip())
+
 
     return method , request_path , header_dict , body
 
@@ -61,7 +61,7 @@ def get_file(file_name:str):
 def get_request(request_path: str,header_dict: dict[str, str],body:str) -> str:
     if request_path.startswith("/echo/"):
         str_body = request_path[6:]
-        if "Accept-Encoding".lower() in header_dict and header_dict["accept-encoding"]=="gzip":
+        if "Accept-Encoding".lower() in header_dict and "gzip" in header_dict["accept-encoding"]:
             resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
         else:
             resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
