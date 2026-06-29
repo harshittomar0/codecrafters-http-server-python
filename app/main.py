@@ -63,7 +63,7 @@ def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) ->
         else:
             resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
     elif request_path.startswith("/user-agent"):
-        resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"][0])}\r\n\r\n{header_dict["user-agent"]}"
+        resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"][0])}\r\n\r\n{header_dict["user-agent"][0]}"
     elif request_path.startswith("/files/"):
         filepath = request_path[7:]
         resp = get_file(filepath)
