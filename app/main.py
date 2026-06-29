@@ -31,7 +31,7 @@ def http_parser(req:str):
     if status_comp[2]!= "HTTP/1.1":
         raise Exception("invalid http foramt")
 
-    header_dict = {}
+    header_dict : dict[str,list[str]]= {}
     body = ""
 
     for ind,val in enumerate(req_comp[1:]):
@@ -43,8 +43,7 @@ def http_parser(req:str):
         l = val.split(":")
         header_dict[l[0].lower()] = ",".split(((":").join(l[1:])).lstrip())
         for it in header_dict[l[0].lower()]:
-            it = it.lstrip("")
-            it = it.rstip("")
+            it = it.strip()
 
 
     return method , request_path , header_dict , body
