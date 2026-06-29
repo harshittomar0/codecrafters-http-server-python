@@ -42,8 +42,7 @@ def http_parser(req:str):
            break 
         l = val.split(":")
         header_dict[l[0].lower()] = ((":").join(l[1:])).split(",")
-        for it in header_dict[l[0].lower()]:
-            it = it.strip()
+        header_dict[l[0].lower()] = list(map(lambda x: x.strip(), header_dict[l[0].lower()]))
     
     print(header_dict)
 
