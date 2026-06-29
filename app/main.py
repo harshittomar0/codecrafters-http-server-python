@@ -17,6 +17,8 @@ CREATED = "HTTP/1.1 201 Created\r\n\r\n"
 # CRLF
 # [Optional Message Body]
 
+
+
 def http_parser(req:str):
     method , request_path = "",""
     req_comp = req.split(CLRF)
@@ -59,7 +61,10 @@ def get_file(file_name:str):
 def get_request(request_path: str,header_dict: dict[str, str],body:str) -> str:
     if request_path.startswith("/echo/"):
         str_body = request_path[6:]
-        resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
+        if "Accept-Encoding".lower() in header_dict and header_dict["accept-encoding"]=="gzip":
+            resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nAccept-Encoding: gzip\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
+        else:
+            resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(str_body)}\r\n\r\n{str_body}"
     elif request_path.startswith("/user-agent"):
         resp = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(header_dict["user-agent"])}\r\n\r\n{header_dict["user-agent"]}"
     elif request_path.startswith("/files/"):
