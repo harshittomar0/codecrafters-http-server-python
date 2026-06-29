@@ -93,15 +93,16 @@ def get_request(request_path: str,header_dict: dict[str, list[str]],body:str) ->
     return resp.encode("utf-8")
 
 
-def post_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> str:
+def post_request(request_path: str,header_dict: dict[str, list[str]],body:str) -> bytes:
     if request_path.startswith("/files/"):
         filepath = request_path[7:]
         path = os.path.join(ROOT,filepath)
         with open(path, "w",encoding="utf-8") as file:
             file.write(body)
-        return CREATED
+        return CREATED.encode("utf-8")
     
-    return NOT_FOUND
+    return NOT_FOUND.encode("utf-8")
+
 # curl -v http://localhost:4221/user-agent -H "User-Agent: pear/blueberry-orange"
 
 def request_response(conn: socket.socket,addr) :
